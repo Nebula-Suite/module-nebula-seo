@@ -48,11 +48,26 @@ public function getAlternates(string $entityType, int $entityId, int $currentSto
 // list<array{store_id: int, hreflang_code: string, url: string, is_x_default: bool}>
 ```
 
-`$entityType` is `catalog_product`, `catalog_category` or `cms_page` (the `ENTITY_*` constants).
+`$entityType` is `catalog_product`, `catalog_category`, `cms_page` or `nebula_landing_page` (the
+`ENTITY_*` constants).
 The result includes the current store (self reference), has one entry per hreflang code and per
 URL, and is empty when the entity has no URL in the current store. The entity types and the entry
 shape are the same as `Nebula\CanonicalHreflang\Model\LanguageGraphProvider::getGraph()`, on
 purpose.
+
+### Landing pages
+
+Landing pages (`Nebula_LandingPage`) print the same alternates in their page head and in their
+sitemap row. `Plugin\LandingPage\UseSharedHreflang` replaces the landing page's own
+`Model\Hreflang::for()`, and `Plugin\Sitemap\RecordLandingPages` maps each landing page sitemap URL
+back to its page through the page's url_rewrite. A store view is an alternate when the page renders
+there (enabled, assigned, inside its campaign window); a page whose canonical is off or custom has
+no alternates.
+
+Both read the `landingPageProvider` argument of `Model\Sitemap\HreflangLinks` and
+`Model\Hreflang\LandingPageHeadAlternates`, not the seam's preference, because the Pro language
+graph has no landing pages yet. `di.xml` sets it to the store locale provider below, so a Pro shop
+keeps landing page alternates. A bridge whose graph knows landing pages overrides both arguments.
 
 ### Default: store locales
 
@@ -145,6 +160,8 @@ Limits:
 
 - Another module with its own preference for `Magento\Sitemap\Model\Sitemap` or
   `Magento\Sitemap\Model\Batch\Sitemap` conflicts with this one. Only one preference can win.
+- Landing pages get sitemap alternates only with the standard generation method. The landing page
+  item provider feeds that method only, so the batch method lists no landing pages.
 - The seam is asked once per `<url>`. With the default provider, that costs one URL lookup per
   store view in scope.
 

@@ -103,7 +103,8 @@ class Presets
     /**
      * One group per training crawler the switch blocks, then the shared training opt-out group.
      * Empty while the switch is off. A training bot set to Allow gets its own Allow group, which a
-     * crawler that honours the shared group needs to stay out of it.
+     * crawler that honours the shared group needs to stay out of it. A bot with its own group ignores
+     * `User-agent: *`, so that group repeats the private Disallow lines while that preset is on.
      */
     public function aiTrainingBlock(int $websiteId): string
     {
@@ -112,8 +113,15 @@ class Presets
         }
         $results = $this->aiBotResults($websiteId);
         $groups = ['# Nebula preset: AI training crawlers'];
+        $privateLines = $this->config->isPrivateUrlsDisallowed($websiteId)
+            ? $this->privateLines($this->config->getFilterParams($websiteId))
+            : [];
         foreach ($this->aiCrawlers->byPurpose(AiCrawlers::PURPOSE_TRAINING) as $bot) {
-            $groups[] = "User-agent: {$bot['token']}\n" . ($results[$bot['token']] === AiBotPolicy::ALLOW ? 'Allow: /' : 'Disallow: /');
+            $allowed = $results[$bot['token']] === AiBotPolicy::ALLOW;
+            $groups[] = implode("\n", array_merge(
+                ["User-agent: {$bot['token']}", $allowed ? 'Allow: /' : 'Disallow: /'],
+                $allowed ? $privateLines : []
+            ));
         }
         $groups[] = 'User-agent: ' . AiCrawlers::USAGE_TRAINING_TOKEN . "\nDisallow: /";
 
@@ -144,7 +152,19 @@ class Presets
      */
     public function privateUrlsBlock(array $filterParams): string
     {
-        $lines = ['# Nebula preset: checkout, account, search and filter URLs', 'User-agent: *'];
+        return implode(
+            "\n",
+            array_merge(['# Nebula preset: checkout, account, search and filter URLs', 'User-agent: *'], $this->privateLines($filterParams))
+        );
+    }
+
+    /**
+     * @param list<string> $filterParams
+     * @return list<string>
+     */
+    private function privateLines(array $filterParams): array
+    {
+        $lines = [];
         foreach (self::PRIVATE_PATHS as $path) {
             $lines[] = 'Disallow: ' . $path;
         }
@@ -152,6 +172,6 @@ class Presets
             $lines[] = 'Disallow: /*?*' . $param . '=';
         }
 
-        return implode("\n", $lines);
+        return $lines;
     }
 }

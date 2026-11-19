@@ -89,6 +89,25 @@ class PresetsTest extends TestCase
         self::assertStringContainsString("User-agent: GPTBot\nDisallow: /", $text);
     }
 
+    public function testAllowedTrainingBotRepeatsThePrivateDisallowLinesInItsOwnGroup(): void
+    {
+        $text = $this->presets(true, true, true, ['price'], ['ai_bot_ccbot' => AiBotPolicy::ALLOW])->compose('', 1);
+
+        self::assertStringContainsString(
+            "User-agent: CCBot\nAllow: /\nDisallow: /checkout/\nDisallow: /customer/\n"
+            . "Disallow: /catalogsearch/\nDisallow: /search/\nDisallow: /*?*price=\n\nUser-agent: ",
+            $text
+        );
+        self::assertStringContainsString("User-agent: GPTBot\nDisallow: /\n\n", $text);
+    }
+
+    public function testAllowedTrainingBotGetsNoPrivateLinesWhilePrivatePresetIsOff(): void
+    {
+        $text = $this->presets(true, true, false, ['price'], ['ai_bot_ccbot' => AiBotPolicy::ALLOW])->compose('', 1);
+
+        self::assertStringContainsString("User-agent: CCBot\nAllow: /\n\nUser-agent: ", $text);
+    }
+
     public function testDisallowOnATrainingBotIsNotWrittenTwiceWhileTheSwitchIsOn(): void
     {
         $text = $this->presets(true, true, false, ['price'], ['ai_bot_gptbot' => AiBotPolicy::DISALLOW])->compose('', 1);

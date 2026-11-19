@@ -22,6 +22,7 @@
             <module name="Magento_Robots"/>
             <module name="Nebula_Core"/>
             <module name="Nebula_Theme"/>
+            <module name="Nebula_SitemapRobots"/>
         </sequence>
     </module>
 </config>

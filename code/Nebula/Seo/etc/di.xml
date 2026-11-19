@@ -89,10 +89,10 @@
             </argument>
         </arguments>
     </type>
-    <!-- The seam. A bridge module that sequences after this one and after
-         Nebula_CanonicalHreflang replaces this preference with Pro's language graph. -->
+    <!-- The seam resolves through the deprecated Nebula_SitemapRobots name, so a bridge that
+         replaces that preference (nebula-pro SitemapRobotsProBridge) still wins. -->
     <preference for="Nebula\Seo\SitemapRobots\Api\HreflangAlternatesProviderInterface"
-                type="Nebula\Seo\SitemapRobots\Model\Hreflang\StoreLocaleAlternatesProvider"/>
+                type="Nebula\SitemapRobots\Api\HreflangAlternatesProviderInterface"/>
 
     <!-- The robots meta seam: the entity's own value (#3), falling back to the page type default.
          A module that replaces this preference can wrap EntityRobotsResolver the same way. -->

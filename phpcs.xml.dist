@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="Nebula Rich Snippets">
+<ruleset name="Nebula SEO">
     <description>
         This repository's phpcs entry point. The RULES live in nebula/dev-tools; the only
         thing here is what to point them at. Shape copied from Siteation/module-nebula-category-hero.
@@ -8,4 +8,5 @@
     <rule ref="dev-tools/vendor/nebula/dev-tools/phpcs/nebula.xml"/>
 
     <file>code/Nebula</file>
+    <file>packages</file>
 </ruleset>

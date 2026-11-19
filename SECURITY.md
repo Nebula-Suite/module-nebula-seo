@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The latest released version of Nebula Rich Snippets receives security fixes.
+The latest released version of Nebula SEO receives security fixes.
 
 | Version | Supported |
 | ------- | --------- |
@@ -25,7 +25,7 @@ with you. Please allow reasonable time to release a fix before any public disclo
 
 ## Scope
 
-This policy covers the `nebula/module-rich-snippets` module. Issues in Magento itself, in
+This policy covers the `nebula/module-seo` package (with `nebula/module-seo-reviews-bridge`). Issues in Magento itself, in
 third party dependencies, or in unrelated Nebula modules should be reported to their respective
 maintainers.
 

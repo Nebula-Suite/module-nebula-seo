@@ -9,7 +9,7 @@ use Nebula\Seo\SitemapRobots\Model\Robots\RobotsContext;
 
 /**
  * Restrict: $robots on any page whose query has one of $params with a value, such as Free's
- * ?filter= URLs. Find Pro's filtered category rule sets robots itself and keeps its own value.
+ * price and cat filter URLs. Find Pro's filtered category rule sets robots itself and keeps its own value.
  */
 class QueryParamProvider implements RobotsProviderInterface
 {

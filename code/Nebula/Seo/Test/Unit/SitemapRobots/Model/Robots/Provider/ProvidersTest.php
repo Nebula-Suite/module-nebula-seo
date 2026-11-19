@@ -51,11 +51,11 @@ class ProvidersTest extends TestCase
 
     public function testFilterQueryNeedsAValue(): void
     {
-        $provider = new QueryParamProvider(['filter'], 'NOINDEX,FOLLOW');
+        $provider = new QueryParamProvider(['price', 'cat'], 'NOINDEX,FOLLOW');
 
-        $this->assertSame('NOINDEX,FOLLOW', $provider->provide(new RobotsContext(1, params: ['filter' => 'color:red'])));
-        $this->assertSame('NOINDEX,FOLLOW', $provider->provide(new RobotsContext(1, params: ['filter' => ['color' => 'red']])));
-        $this->assertNull($provider->provide(new RobotsContext(1, params: ['filter' => ''])));
+        $this->assertSame('NOINDEX,FOLLOW', $provider->provide(new RobotsContext(1, params: ['price' => '10-20'])));
+        $this->assertSame('NOINDEX,FOLLOW', $provider->provide(new RobotsContext(1, params: ['cat' => ['3']])));
+        $this->assertNull($provider->provide(new RobotsContext(1, params: ['price' => ''])));
         $this->assertNull($provider->provide(new RobotsContext(1, params: ['p' => '2'])));
     }
 

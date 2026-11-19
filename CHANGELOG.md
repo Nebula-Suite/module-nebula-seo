@@ -46,9 +46,25 @@
   Nebula SEO, with a link to Nebula Canonical & Hreflang where that is installed (#18). The fields stay.
 - The page head prints hreflang alternates for products, categories and CMS pages (#23), from
   the same provider as the sitemap, plus x-default. Only on a URL that is its own canonical by
-  default: a later page (`p` above 1) or a filtered listing carries none. Turn that off under
+  default: a later page (`p` above 1), a filtered listing or a sorted or resized listing (`product_list_order`,
+  `product_list_dir`, `product_list_mode`, `product_list_limit`) carries none (#32). Turn that off under
   Stores > Config > Nebula > Sitemap & Robots > Hreflang Alternates > Only on Self Canonical URLs.
   Nothing prints while Nebula Canonical & Hreflang has its hreflang mode enabled, so the head never
   carries two sets. Store codes that are not valid BCP 47 are skipped.
 - CI installs a Magento shop with the Nebula sample and two store views (#34). There it runs the unit
   tests that need Magento and the precedence, sitemap hreflang and robots defaults specs.
+- Landing pages print the same hreflang alternates in their page head and in the XML sitemap (#25).
+  Both come from the store locale provider, so the hreflang scope and x-default settings under
+  Sitemap & Robots now apply to landing pages too. The x-default used to be the default store view
+  of the whole shop; it is now the configured one, or the website's default store view. With Nebula
+  Canonical & Hreflang installed, landing pages keep these alternates until its language graph
+  covers landing pages.
+- `MageOS_Seo` on Mage-OS 4 yields to Nebula SEO per store view (#40). Where Nebula Sitemap &
+  Robots is on, or Pro hreflang is active, the head prints one set of alternates and the sitemap
+  carries Nebula's alternates and x-default. Side effect: MageOS rebuild-on-change skips the
+  sitemaps of store views where Nebula is on, because Nebula's sitemap serves them. Core cron
+  generation is unaffected. Store views with Nebula off keep MageOS_Seo as configured.
+- robots.txt Disallows the same filter parameters the `filter` robots rule noindexes (#22): `cat`
+  and every filterable attribute, minus Keep Indexable, added to the configured Filter
+  Parameters. Each parameter gets `/*?<code>=` and `/*&<code>=` lines, so `colour` doesn't match `base_colour`. A crawler can't read a NOINDEX on a URL robots.txt blocks, so Disallow is the
+  crawl control and a kept attribute is neither disallowed nor noindexed.

@@ -1,41 +1,14 @@
-# Nebula Sitemap & Robots
+# Sitemap and robots
 
-`nebula/module-sitemap-robots` (Magento module `Nebula_SitemapRobots`) extends core Magento_Sitemap
-and Magento_Robots. It does not replace them, so existing sitemap rows, the cron, the file limits
-and the admin Generate button keep working.
+The sitemap and robots part of `nebula/module-seo` (module `Nebula_Seo`, code in
+`code/Nebula/Seo/SitemapRobots`). It was the separate package `nebula/module-sitemap-robots`. It
+extends core Magento_Sitemap and Magento_Robots and does not replace them, so existing sitemap
+rows, the cron, the file limits and the admin Generate button keep working.
 
-It is a standalone Nebula Suite module. It needs Magento and the free Nebula Admin
-(`nebula/admin`) only. It pairs with Nebula Canonical & Hreflang (Nebula Pro) when that is
-installed, and it works the same without it.
-
-## Status
-
-Version 1.0.x-dev has the settings, the hreflang seam with its default provider, hreflang
-alternates in the XML sitemap (#2), and the robots meta seam with a default per page type (#4).
-The roadmap is in the repository issues:
-Version 1.0.x-dev has the settings, the hreflang seam with its default provider, and hreflang
-alternates in the XML sitemap (#2), and robots.txt presets with a preview and a Sitemap URL check
-(#6). The roadmap is in the repository issues:
-
-| Issue | Adds |
-| --- | --- |
-| #2 | Hreflang alternates (`xhtml:link`) and x-default in the XML sitemap (done) |
-| #3 | Robots meta per product, category and CMS page |
-| #4 | Default robots meta per page type (done) |
-| #5 | Leave noindex entities out of the sitemap, and `IndexabilityResolverInterface` for hreflang modules (done) |
-| #6 | robots.txt presets, preview and Sitemap URL check (done) |
-| #7 | CLI generate command and sitemap grid status columns |
-| #8 | HTML sitemap page (done) |
-
-## Install
-
-```bash
-composer require nebula/module-sitemap-robots
-bin/magento setup:upgrade
-```
-
-In a project that works from source clones, clone the repository beside the other Nebula sources
-and add a path repository that matches it, for example `{"type": "path", "url": "nebula-src/*"}`.
+It needs Magento and the free Nebula admin (`nebula/admin`) only. It pairs with Nebula Canonical
+and Hreflang (Nebula Pro) when that is installed, and works the same without it. Which source wins
+for robots, canonical and hreflang is summed up in [precedence.md](precedence.md); install and
+upgrade steps are in the [README](../README.md).
 
 ## Configuration
 
@@ -60,7 +33,7 @@ Stores > Configuration > Nebula > Sitemap & Robots (`nebula_sitemap_robots/*`, A
 | `robots_txt/block_ai_training` | website | `0` | Adds a group per AI training crawler (and the `__usage_ai-training` opt-out token) that disallows the whole shop. Search and user fetch crawlers stay allowed |
 | `robots_txt/ai_bot_<token>` | website | `follow` | Per crawler override: `follow` (the purpose default), `allow` or `disallow`. 18 crawlers, field id is the lower case token with underscores, such as `ai_bot_oai_searchbot` |
 | `robots_txt/disallow_private` | website | `0` | Adds a `User-agent: *` group that disallows checkout, account, search and filter URLs |
-| `robots_txt/filter_params` | website | `price,cat,product_list_order,product_list_dir,product_list_mode,product_list_limit` | Query parameters the private preset disallows, one `Disallow: /*?*<param>=` line each |
+| `robots_txt/filter_params` | website | `price,cat,product_list_order,product_list_dir,product_list_mode,product_list_limit` | Extra query parameters the private preset disallows (sorting, page size), a `Disallow: /*?<param>=` and a `Disallow: /*&<param>=` line each. The parameters of the `filter` rule below are added automatically |
 
 The `hreflang/*` values are read only by the default provider. With Nebula Canonical & Hreflang
 and its bridge installed, that module's own settings decide the alternates.
@@ -75,11 +48,26 @@ public function getAlternates(string $entityType, int $entityId, int $currentSto
 // list<array{store_id: int, hreflang_code: string, url: string, is_x_default: bool}>
 ```
 
-`$entityType` is `catalog_product`, `catalog_category` or `cms_page` (the `ENTITY_*` constants).
+`$entityType` is `catalog_product`, `catalog_category`, `cms_page` or `nebula_landing_page` (the
+`ENTITY_*` constants).
 The result includes the current store (self reference), has one entry per hreflang code and per
 URL, and is empty when the entity has no URL in the current store. The entity types and the entry
 shape are the same as `Nebula\CanonicalHreflang\Model\LanguageGraphProvider::getGraph()`, on
 purpose.
+
+### Landing pages
+
+Landing pages (`Nebula_LandingPage`) print the same alternates in their page head and in their
+sitemap row. `Plugin\LandingPage\UseSharedHreflang` replaces the landing page's own
+`Model\Hreflang::for()`, and `Plugin\Sitemap\RecordLandingPages` maps each landing page sitemap URL
+back to its page through the page's url_rewrite. A store view is an alternate when the page renders
+there (enabled, assigned, inside its campaign window); a page whose canonical is off or custom has
+no alternates.
+
+Both read the `landingPageProvider` argument of `Model\Sitemap\HreflangLinks` and
+`Model\Hreflang\LandingPageHeadAlternates`, not the seam's preference, because the Pro language
+graph has no landing pages yet. `di.xml` sets it to the store locale provider below, so a Pro shop
+keeps landing page alternates. A bridge whose graph knows landing pages overrides both arguments.
 
 ### Default: store locales
 
@@ -172,6 +160,9 @@ Limits:
 
 - Another module with its own preference for `Magento\Sitemap\Model\Sitemap` or
   `Magento\Sitemap\Model\Batch\Sitemap` conflicts with this one. Only one preference can win.
+- Landing pages appear in the batch method only with the `Nebula_LandingPage` module that swaps core's
+  batch store URL provider for `BatchStoreUrl` (nebula-admin#80, #77). Without that change the batch
+  method lists no landing pages and so prints none of their alternates.
 - The seam is asked once per `<url>`. With the default provider, that costs one URL lookup per
   store view in scope.
 
@@ -369,7 +360,11 @@ robots.txt group sets them per website.
   admin table). The old `block_ai_crawlers` value is migrated to `block_ai_training` by
   `Setup\Patch\Data\SplitAiCrawlerPreset`.
 - **Checkout, account, search and filter URLs:** a `User-agent: *` group with `/checkout/`,
-  `/customer/`, `/catalogsearch/`, `/search/` and one line per filter parameter. Crawlers merge
+  `/customer/`, `/catalogsearch/`, `/search/` and two lines per filter parameter (`/*?<param>=` and `/*&<param>=`, so `colour` never matches `base_colour`): the configured
+  ones plus every parameter the `filter` robots rule watches (`cat`, filterable attributes), minus
+  Layered Navigation Filters > Keep Indexable. A website with several store views disallows only
+  what every one of them watches. Robots.txt and the NOINDEX rule share one list, so Google never
+  meets a NOINDEX on a URL it may not fetch. Crawlers merge
   groups for the same user agent (RFC 9309), so this adds to the custom instructions' own
   `User-agent: *` group. Off by default.
 - **How it's served:** `Plugin\Robots\AppendPresets` on `Magento\Robots\Model\Robots::getData()`
@@ -402,22 +397,8 @@ Limits:
 
 ## Development
 
-- Code lives in `code/Nebula/SitemapRobots/`; the root `registration.php` loads it.
-- `dev-tools/` is the tool harness (phpcs and the structural gates), a separate composer project
-  so the package never grows a `vendor/`:
-
-  ```bash
-  composer install --working-dir=dev-tools
-  dev-tools/vendor/bin/phpcs
-  dev-tools/vendor/bin/nebula-gates
-  ```
-
-- Unit tests are in `code/Nebula/SitemapRobots/Test/Unit`. They need a Magento root to resolve
-  Magento classes; run them from an install that has this package as a path repository:
-
-  ```bash
-  vendor/bin/phpunit vendor/nebula/module-sitemap-robots/code/Nebula/SitemapRobots/Test/Unit
-  ```
+See the [README](../README.md#development). Unit tests for this part are in
+`code/Nebula/Seo/Test/Unit/SitemapRobots`.
 
 ## License
 

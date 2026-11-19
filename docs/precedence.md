@@ -9,7 +9,7 @@ what an NFT storefront needs. The detail pages are [canonical.md](canonical.md),
 | `<link rel="canonical">` | `Canonical\Model\CanonicalManager` | PageConfig remote asset, in `<head>` |
 | `<meta name="robots">` | `SitemapRobots\Model\Robots\RobotsPool`, through `Plugin\Page\ApplyDefaultRobots` | PageConfig robots, in `<head>` |
 | Hreflang in the XML sitemap | `SitemapRobots\Model\Sitemap` and `Model\Batch\Sitemap`, from `Api\HreflangAlternatesProviderInterface` | `xhtml:link` per `<url>` |
-| Hreflang in the head | Nebula Canonical and Hreflang (Pro) on product, category and CMS pages; `Nebula_LandingPage` on landing pages | `<link rel="alternate">` in `<head>` |
+| Hreflang in the head | Nebula Canonical and Hreflang (Pro) when its hreflang mode is enabled, otherwise `Canonical\Model\Hreflang\HeadAlternates` (Free) on product, category and CMS pages; `Nebula_LandingPage` on landing pages | `<link rel="alternate">` in `<head>` |
 | JSON-LD | `RichSnippets` blocks (`nebula.richsnippets.*`) | `before.body.end` |
 | Open Graph and X cards | `RichSnippets\Plugin\SocialMetaPlugin` | page metadata, in `<head>` |
 
@@ -62,9 +62,14 @@ shop with Pro, a bridge module (`Nebula_SitemapRobotsProBridge`, see
 language graph, so the sitemap and the Pro head list the same alternates. Single generation, batch generation (cron) and
 `nebula:sitemap:generate` print the same set.
 
-Free head hreflang on product, category and CMS pages, and landing pages through the same provider,
-are not in this package yet (#23, #25). Until they land, a Free shop without Pro has sitemap
-alternates and no head alternates on those pages.
+Free prints `rel="alternate"` hreflang and x-default in the head on product, category and CMS pages,
+from the same provider as the sitemap. It prints only on self canonical URLs by default (a later page
+or a filtered listing carries none), set under Nebula > Sitemap & Robots > Hreflang Alternates >
+Only on Self Canonical URLs (`nebula_sitemap_robots/hreflang/self_canonical_only`). It stays silent
+while Pro's hreflang mode is enabled, so the head never lists alternates twice.
+
+Landing pages are still without Free head hreflang (#25). Until it lands, `Nebula_LandingPage`
+prints its own alternates and a Free shop without it has sitemap alternates only on those pages.
 
 ## JSON-LD and Open Graph
 

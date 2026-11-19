@@ -240,14 +240,15 @@ feature; the admin comment says so.
 - **URL:** `LlmsTxt\Controller\Router` (sortOrder 36) matches `llms.txt` only while it is on, so a
   CMS page or rewrite on that path still works when off. The standard route
   (`/nebula_sitemap/llmsTxt`) answers 404.
-- **Cache:** the response goes through the full page cache with the `nebula_llms_txt` tag.
+- **Response:** a raw `text/plain` result, so no layout or theme wraps the file. Public cache
+  headers and the `nebula_llms_txt` tag put it in the full page cache for the configured TTL.
   `LlmsTxt\Observer\CleanCache` clears it through `clean_cache_by_tags` (built in cache and
   Varnish) after any category or CMS page save or delete. A config change needs a full page cache
   refresh, as for every page.
 
 ### Testing
 
-- Unit: `Test/Unit/LlmsTxt` (builder output, NOINDEX filter, router paths).
+- Unit: `Test/Unit/LlmsTxt` (builder output, NOINDEX filter, router paths, controller headers).
 
 ## Robots meta per page type
 

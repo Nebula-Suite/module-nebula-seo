@@ -41,8 +41,6 @@ TESTS="$SHOP/vendor/nebula/module-seo/code/Nebula/Seo/Test/Unit"
 echo "::endgroup::"
 
 echo "::group::Serve the shop on $BASE"
-PS4="+ [\$SECONDS s] "
-set -x
 TOTP="$(php -r 'foreach (range(1, 32) as $_) { echo "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[random_int(0, 31)]; }')"
 timeout 300 php -d memory_limit=-1 bin/magento --no-interaction config:set web/seo/use_rewrites 1
 SEED="$(timeout 300 php -d memory_limit=-1 "$SRC/dev/ci-seed.php" "$SHOP" "$BASE" ciadmin "$TOTP" | tail -1)"

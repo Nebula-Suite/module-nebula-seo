@@ -72,6 +72,14 @@ Landing pages (`Nebula_LandingPage`) print the same Free head hreflang as the si
 store locale provider, with or without Pro (Pro's language graph has no landing pages). The x-default
 is the configured one, or the website's default store view, no longer the shop's default store view.
 
+### Mage-OS (pending #41)
+
+Not on `main` yet: [PR #41](https://github.com/Nebula-Suite/module-nebula-seo/pull/41). Mage-OS 4
+ships `MageOS_Seo` enabled, which prints its own head hreflang and replaces the sitemap generator,
+so a shop gets double head alternates and no sitemap alternates from Nebula. The PR adds a plugin on
+`MageOS\Seo\Model\Config` that stands down per store view where Nebula Sitemap & Robots is on (or
+Pro hreflang is active). Until it merges, disable `MageOS_Seo` on shops that use Nebula SEO.
+
 ## JSON-LD and Open Graph
 
 JSON-LD prints in `before.body.end`, one block per page type: home, CMS (FAQPage only when the

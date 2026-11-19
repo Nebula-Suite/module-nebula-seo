@@ -6,8 +6,8 @@
     "_comment": [
         "This repository's tool harness, copied from Siteation/module-nebula-category-hero (see the",
         "comment there for why it is a separate composer project and not require-dev, and why the",
-        "path repository url carries a trailing *). Siteation/nebula-dev-tools is private: CI needs",
-        "the DEV_TOOLS_TOKEN secret, see .github/workflows/ci.yml."
+        "path repository url carries a trailing *). Nebula-Suite/nebula-dev-tools is private: CI",
+        "reaches it with the Suite App token, see .github/workflows/ci.yml."
     ],
     "repositories": [
         {
@@ -17,7 +17,7 @@
         },
         {
             "type": "vcs",
-            "url": "https://github.com/Siteation/nebula-dev-tools.git"
+            "url": "https://github.com/Nebula-Suite/nebula-dev-tools.git"
         }
     ],
     "require": {

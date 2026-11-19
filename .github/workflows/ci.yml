@@ -3,8 +3,9 @@
 # is module-nebula-reviews' rootless harness (dev-tools/unit).
 #
 # Not here: phpstan, which needs a Magento root, and the tests phpunit.xml.dist excludes for the
-# same reason. They run on a developer install with this package as a path repository. The dev-tools install needs the DEV_TOOLS_TOKEN secret on this repo
-# (Siteation/nebula-dev-tools is private); without it the gate steps fail honestly.
+# same reason. They run on a developer install with this package as a path repository.
+# Nebula-Suite/nebula-dev-tools is private; the Nebula Suite GitHub App (secrets SUITE_APP_ID and
+# SUITE_APP_KEY on this repository) mints the token that reaches it.
 name: ci
 
 on:
@@ -23,10 +24,6 @@ jobs:
   gates:
     name: gates (phpcs + structural)
     runs-on: ubuntu-latest
-    # Job level, so the `if:` guard below can see it: a step's own `env:` is not in scope for its
-    # own `if:`, which left the auth step skipped on every run.
-    env:
-      DEV_TOOLS_TOKEN: ${{ secrets.DEV_TOOLS_TOKEN }}
     strategy:
       fail-fast: false
       matrix:
@@ -69,15 +66,21 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-php${{ matrix.php }}-devtools-
 
-      # Siteation/nebula-dev-tools is private, and a workflow's checkout token reaches only its own
-      # repository, so Composer needs its own credential to clone it.
-      #
-      # Conditional so a fork, or this repository before the secret exists, still runs the two steps
-      # above instead of failing here. When the secret is absent the install below cannot resolve
-      # and the gate steps fail honestly — which is the right signal, because the gates genuinely
-      # did not run.
+      # Nebula-Suite/nebula-dev-tools is private, and a workflow's checkout token reaches only its own
+      # repository, so Composer needs its own credential to clone it. The Suite GitHub App mints a
+      # short-lived token scoped to that one repository.
+      - name: Token for nebula-dev-tools
+        id: devtools
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.SUITE_APP_ID }}
+          private-key: ${{ secrets.SUITE_APP_KEY }}
+          owner: Nebula-Suite
+          repositories: nebula-dev-tools
+
       - name: Authenticate Composer for the private dev-tools package
-        if: env.DEV_TOOLS_TOKEN != ''
+        env:
+          DEV_TOOLS_TOKEN: ${{ steps.devtools.outputs.token }}
         run: composer config --global github-oauth.github.com "$DEV_TOOLS_TOKEN"
 
       # The tool harness — see dev-tools/composer.json for why the tools are a separate composer

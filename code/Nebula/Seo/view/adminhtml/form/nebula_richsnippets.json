@@ -276,13 +276,13 @@
           "label": "X account of the shop",
           "type": "text",
           "position": 20,
-          "note": "Printed as twitter:site, for example @myshop. A name, @name or profile URL is stored as @name. Empty: the X link of Stores > Store Information socials, when set, else none. Use the value one level up when empty."
+          "note": "Printed as twitter:site, for example @myshop. A name, @name or profile URL is stored as @name. Use the value one level up: the Default Values for a store view. Empty in the Default Values: the X link of Stores > Store Information socials, when set, else no twitter:site."
         },
         "social_twitter_creator": {
           "label": "X account of the author",
           "type": "text",
           "position": 30,
-          "note": "Printed as twitter:creator, for example @editor. Empty: no twitter:creator. Use the value one level up when empty."
+          "note": "Printed as twitter:creator, for example @editor. Use the value one level up: the Default Values for a store view. Empty in the Default Values: no twitter:creator."
         }
       }
     },

@@ -17,7 +17,8 @@ use Nebula\Seo\SitemapRobots\Model\Sitemap\EntityIndex;
  * same alternates as the page head. The landing page item provider hands core only a URL key; the
  * page's own url_rewrite maps it back to the page.
  *
- * Declared on the landing page item provider, which feeds the standard generation method only.
+ * Declared on the landing page item provider. The standard method asks it through the composite, the
+ * batch method through the landing page module's BatchStoreUrl.
  */
 class RecordLandingPages
 {

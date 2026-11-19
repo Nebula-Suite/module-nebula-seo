@@ -160,8 +160,9 @@ Limits:
 
 - Another module with its own preference for `Magento\Sitemap\Model\Sitemap` or
   `Magento\Sitemap\Model\Batch\Sitemap` conflicts with this one. Only one preference can win.
-- Landing pages get sitemap alternates only with the standard generation method. The landing page
-  item provider feeds that method only, so the batch method lists no landing pages.
+- Landing pages appear in the batch method only with the `Nebula_LandingPage` module that swaps core's
+  batch store URL provider for `BatchStoreUrl` (nebula-admin#80, #77). Without that change the batch
+  method lists no landing pages and so prints none of their alternates.
 - The seam is asked once per `<url>`. With the default provider, that costs one URL lookup per
   store view in scope.
 

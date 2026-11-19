@@ -41,9 +41,11 @@ TESTS="$SHOP/vendor/nebula/module-seo/code/Nebula/Seo/Test/Unit"
 echo "::endgroup::"
 
 echo "::group::Serve the shop on $BASE"
+PS4="+ [\$SECONDS s] "
+set -x
 TOTP="$(LC_ALL=C tr -dc 'A-Z2-7' </dev/urandom | head -c 32 || true)"
-magento config:set web/seo/use_rewrites 1
-SEED="$(php -d memory_limit=-1 "$SRC/dev/ci-seed.php" "$SHOP" "$BASE" ciadmin "$TOTP" | tail -1)"
+timeout 300 php -d memory_limit=-1 bin/magento --no-interaction config:set web/seo/use_rewrites 1
+SEED="$(timeout 300 php -d memory_limit=-1 "$SRC/dev/ci-seed.php" "$SHOP" "$BASE" ciadmin "$TOTP" | tail -1)"
 echo "$SEED"
 seed() { php -r 'echo json_decode($argv[1], true)[$argv[2]];' "$SEED" "$1"; }
 DEFAULT_ID="$(seed defaultStoreId)"

@@ -150,7 +150,7 @@ jobs:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     # magento-e2e marks the runner box with MariaDB and OpenSearch; the other nebula runners have neither.
     runs-on: [self-hosted, nebula, magento-e2e]
-    timeout-minutes: 60
+    timeout-minutes: 25
     env:
       DB_NAME: ci_seo_${{ github.run_id }}_${{ github.run_attempt }}
       OS_PREFIX: ci_seo_${{ github.run_id }}_${{ github.run_attempt }}

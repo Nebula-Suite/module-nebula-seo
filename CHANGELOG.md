@@ -50,3 +50,5 @@
   Stores > Config > Nebula > Sitemap & Robots > Hreflang Alternates > Only on Self Canonical URLs.
   Nothing prints while Nebula Canonical & Hreflang has its hreflang mode enabled, so the head never
   carries two sets. Store codes that are not valid BCP 47 are skipped.
+- CI installs a Magento shop with the Nebula sample and two store views (#34). There it runs the unit
+  tests that need Magento and the precedence, sitemap hreflang and robots defaults specs.

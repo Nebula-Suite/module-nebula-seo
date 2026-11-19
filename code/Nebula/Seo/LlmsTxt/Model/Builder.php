@@ -77,7 +77,8 @@ class Builder
             foreach ($links as $link) {
                 $title = self::inline($link['title']);
                 if ($title !== '' && preg_match('#^https?://#i', $link['url']) === 1) {
-                    $items[] = '- [' . addcslashes($title, '\\[]') . '](' . str_replace([' ', ')'], ['%20', '%29'], $link['url']) . ')';
+                    $url = str_replace([' ', ')'], ['%20', '%29'], $link['url']);
+                    $items[] = '- [' . addcslashes($title, '\\[]') . '](' . $url . ')';
                 }
             }
             if ($items !== []) {
@@ -95,11 +96,13 @@ class Builder
     {
         $links = [];
         foreach ($this->linkProvider->getTopCategories() as $category) {
-            if ($this->indexabilityResolver->isIndexable(
-                IndexabilityResolverInterface::ENTITY_CATEGORY,
-                $category['id'],
-                $storeId
-            )) {
+            if (
+                $this->indexabilityResolver->isIndexable(
+                    IndexabilityResolverInterface::ENTITY_CATEGORY,
+                    $category['id'],
+                    $storeId
+                )
+            ) {
                 $links[] = ['title' => $category['name'], 'url' => $category['url']];
             }
         }
@@ -118,11 +121,13 @@ class Builder
         $chosen = [];
         $other = [];
         foreach ($this->linkProvider->getPages() as $page) {
-            if (!$this->indexabilityResolver->isIndexable(
-                IndexabilityResolverInterface::ENTITY_CMS_PAGE,
-                $page['id'],
-                $storeId
-            )) {
+            if (
+                !$this->indexabilityResolver->isIndexable(
+                    IndexabilityResolverInterface::ENTITY_CMS_PAGE,
+                    $page['id'],
+                    $storeId
+                )
+            ) {
                 continue;
             }
             $link = ['title' => $page['title'], 'url' => $page['url']];

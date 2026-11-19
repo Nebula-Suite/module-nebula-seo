@@ -146,6 +146,8 @@ jobs:
   magento-root:
     name: Magento root (phpunit + Playwright)
     needs: [gates, unit]
+    # Once per change: a pushed PR branch would otherwise build the shop twice, for push and for pull_request.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     # magento-e2e marks the runner box with MariaDB and OpenSearch; the other nebula runners have neither.
     runs-on: [self-hosted, nebula, magento-e2e]
     timeout-minutes: 60

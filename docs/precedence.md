@@ -88,9 +88,10 @@ X tags that would only repeat Open Graph are left out.
 
 ## Writers from Nebula Pro
 
-Pro adds candidates and providers to the arbiters above. It never prints a head tag of its own, and
-a CI gate in nebula-pro (`dev/check-seo-writers.py`) fails when a Pro class writes one and is not
-named here.
+Pro adds candidates and providers to the arbiters above, swaps the config one writer reads, and
+stores robots and canonical values on landing pages. It never prints a head tag of its own. A CI
+gate in nebula-pro (`dev/check-seo-writers.py`) fails when a Pro class writes or decides one of
+these outputs and is not named here.
 
 | Class | Output | What it does |
 |---|---|---|
@@ -99,9 +100,16 @@ named here.
 | `Nebula\CanonicalHreflang\Model\Seo\HreflangAlternatesProvider` | hreflang, head and sitemap | Pro language graph behind `HreflangAlternatesProviderInterface` |
 | `Nebula\FindPro\Plugin\Seo\FilterPageHreflang` | hreflang, head only | Plugin on that provider: a filtered category page lists each language's own filter path, or nothing on a noindex page |
 | `Nebula\FindPro\Model\Sitemap\FilterSitemapAlternates` | hreflang, sitemap only | Alternates of a listed filter page, by the same rule as the head |
-| `Nebula\CanonicalHreflang\Model\Seo\SeasonalRobotsProvider` | robots | Restrict: NOINDEX for a seasonal CMS page and the home page |
+| `Nebula\CanonicalHreflang\Model\Seo\HeadHreflangConfig` | hreflang, head only | Config: replaces the Free config of `HeadAlternates`, so the head prints hreflang while Pro hreflang is on whatever the Free switch says, and Pro's "Only on self-canonical URLs" decides later pages and filtered listings |
+| `Nebula\CanonicalHreflang\Model\Seo\SeasonalRobotsProvider` | robots | Override, sortOrder 10: NOINDEX,FOLLOW on a seasonal CMS page at its own URL, never on the configured home page. It runs before `entity`, so it beats the page's own robots value |
 | `Nebula\FindPro\Model\Seo\FilterRobotsProvider` | robots | Restrict: NOINDEX,FOLLOW on a filtered category page that is not indexable |
 | `Nebula\FindPro\Model\Seo\NoRouteSearchRobotsProvider` | robots | Restrict: NOINDEX,FOLLOW on the search page that answers a dead URL |
+| `Nebula\LandingPagePro\Model\ThinPageGuard` | robots, landing pages | Data: stores NOINDEX on a landing page that matches fewer products than its threshold, only over a merchant value left at INDEX, and restores INDEX when the page grows |
+| `Nebula\LandingPagePro\Model\Surface\LandingPageAdapter` | robots and canonical, landing pages | Data: the surface editor's save path for a landing page's `robots` and `canonical_mode` |
+
+`SeasonalRobotsProvider` shares override sortOrder 10 with the slot reserved for the landing page
+record. They cannot collide: the seasonal provider answers only a CMS page view, the landing page
+record only a landing page, so at most one of them has a value on any request.
 
 Pro writes no Open Graph, X card or JSON-LD output.
 

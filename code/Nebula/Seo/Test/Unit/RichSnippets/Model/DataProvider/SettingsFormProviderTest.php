@@ -19,7 +19,7 @@ class SettingsFormProviderTest extends TestCase
 
         self::assertCount(2, $notices);
         self::assertSame('warning', $notices[1]['type']);
-        self::assertStringStartsWith('4 approved product reviews have no star rating', $notices[1]['message']);
+        self::assertStringStartsWith('Approved product reviews without a star rating (4)', $notices[1]['message']);
     }
 
     public function testNoUnratedReviewsNoWarning(): void

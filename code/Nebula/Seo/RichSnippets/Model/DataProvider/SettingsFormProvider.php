@@ -45,7 +45,7 @@ class SettingsFormProvider implements FormDataProviderInterface
             $notices[] = [
                 'type' => 'warning',
                 'message' => (string) __(
-                    '%1 approved product reviews have no star rating and are left out of the Product snippet. Magento only stores a rating when the review form shows one, so activate a rating for this store view (Stores > Rating) to include them.',
+                    'Approved product reviews without a star rating (%1) are left out of the Product snippet. Magento only stores a rating when the review form shows one, so activate a rating for this store view (Stores > Rating) to include them.',
                     $unrated
                 ),
             ];

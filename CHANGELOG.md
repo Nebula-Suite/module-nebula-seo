@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.1.0 (2026-12-14)
 
 - Sitemap and robots extensions are on by default (`nebula_sitemap_robots/general/enabled` is `1`),
   and robots.txt lists each store view's generated sitemap (`sitemap/search_engines/submission_robots`
@@ -22,6 +22,11 @@
   builder uses it with unchanged output, so a product feed can print the same values.
   `DisplayPrice::amount()` and `currency()` and the mapped attribute getters on `Config` take an
   optional store.
+- The AI crawlers registry holds the IP list URLs Anthropic and Amazon publish for their bots, and
+  records `no published list` for Meta and ByteDance, which publish none (#54).
+
+## 1.0.0
+
 - One package, `nebula/module-seo`, with one module, `Nebula_Seo`, made from
   `nebula/module-rich-snippets` and `nebula/module-sitemap-robots` (#1). No change in what a shop
   prints. Code moved to `Nebula\Seo\RichSnippets` and `Nebula\Seo\SitemapRobots`, templates to
@@ -30,8 +35,6 @@
   training bots only. ChatGPT, Claude and Perplexity search can still read your shop. Use the per
   bot grid to block a search bot. Shops that had the old preset on are migrated to training blocked,
   search allowed. The bot list lives in `Model\RobotsTxt\AiCrawlers`; `anthropic-ai` is dropped.
-- The AI crawlers registry holds the IP list URLs Anthropic and Amazon publish for their bots, and
-  records `no published list` for Meta and ByteDance, which publish none (#54).
 - The batch sitemap generation method prints the same hreflang alternates and NOINDEX exclusions
   as the standard method (#24). Its products are recorded from the stream, not read into memory.
 - `nebula/module-seo-reviews-bridge` (`Nebula_SeoReviewsBridge`) replaces

@@ -29,6 +29,8 @@
   optional store.
 - The AI crawlers registry holds the IP list URLs Anthropic and Amazon publish for their bots, and
   records `no published list` for Meta and ByteDance, which publish none (#54).
+- The `magento/module-*` requires are caret bound to the Magento 2.4.9 baseline (for example
+  `^102.0` for backend) instead of `*`, so strict `composer validate` passes (#68).
 
 ## 1.0.0
 

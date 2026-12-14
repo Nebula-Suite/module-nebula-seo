@@ -2,6 +2,11 @@
 
 ## 1.1.0 (2026-12-14)
 
+- The license changes from proprietary to the dual OSL-3.0 and AFL-3.0 pair the other Free Nebula
+  repositories use (#61). `LICENSE.md` and the `composer.json` license fields carry it, and the
+  per file "All rights reserved" headers are gone.
+- The README has a Third-party software section (#65): no third-party code, fonts, icons or images
+  ship with this package, and its runtime requirements are Magento and Nebula packages only.
 - Sitemap and robots extensions are on by default (`nebula_sitemap_robots/general/enabled` is `1`),
   and robots.txt lists each store view's generated sitemap (`sitemap/search_engines/submission_robots`
   is `1`). A fresh install used to serve an empty robots.txt and no hreflang until both were switched
